@@ -1,0 +1,27 @@
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - name: Extract Android project
+        run: unzip -q PureTime-Android.zip -d build-src
+      - name: Build APKs
+        working-directory: build-src/PureTime
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PureTime-apk
+          path: build-src/PureTime/app/build/outputs/apk/**/*.apk
